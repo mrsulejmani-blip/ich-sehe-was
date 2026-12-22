@@ -1,7 +1,9 @@
 /* Verbindung: Alle Nachrichten sind mit dem Lobby-Code verschlüsselt, der Vermittler sieht keine Namen. */
-const lad = (k, d) => { try { const v = localStorage.getItem('koffer.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-const mer = (k, v) => { try { localStorage.setItem('koffer.' + k, JSON.stringify(v)); } catch {} };
-const VERMITTLER = window.TEST_VERMITTLER || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+/* Mit ?zweit in der Adresse spielt ein zweiter Tab am gleichen Gerät als eigene Person mit */
+const speicher = () => /[?&]zweit/.test(location.search) ? sessionStorage : localStorage;
+const lad = (k, d) => { try { const v = speicher().getItem('koffer.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const mer = (k, v) => { try { speicher().setItem('koffer.' + k, JSON.stringify(v)); } catch {} };
+const VERMITTLER = window.TEST_VERMITTLER || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 const enc = new TextEncoder(), dekod = new TextDecoder(), zufall = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 const MEINE_ID = lad('id', null) || (() => { const i = zufall(6); mer('id', i); return i; })();
 const Netz = {
